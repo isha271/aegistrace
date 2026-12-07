@@ -35,6 +35,7 @@ def create_app(seed_demo: bool = True) -> FastAPI:
     app.state.engine = engine
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    @app.get("/api/index", response_class=HTMLResponse, include_in_schema=False)
     def serve_ui() -> HTMLResponse:
         index_path = STATIC_DIR / "index.html"
         if index_path.exists():
