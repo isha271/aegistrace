@@ -7,6 +7,9 @@
 **AegisTrace** is a production-oriented, zero-trust RAG & LLM evaluation control plane built for regulated domains (**FinTech, HealthTech, Legal**). Instead of wrapping an LLM in a generic chain, AegisTrace enforces **cryptographic PII isolation**, **indirect prompt-injection defense**, **hybrid BM25 + dense Reciprocal Rank Fusion (RRF)**, **claim-level faithfulness verification**, **semantic cost-aware caching**, and a **tamper-evident SHA-256 hash-chained audit ledger**.
 
 ---
+> **Live Demo:** [https://documentpro-eight.vercel.app/](https://aegistrace-three.vercel.app/)
+
+---
 
 ## System Architecture
 
