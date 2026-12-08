@@ -22,51 +22,61 @@
       background: var(--bg); color: var(--text); line-height: 1.5;
     }
     header {
-      border-bottom: 1px solid var(--border); padding: 16px 28px;
-      display: flex; justify-content: space-between; align-items: center; background: #0e1420;
+      border-bottom: 1px solid var(--border); padding: 14px 24px;
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      background: #0e1420;
     }
-    .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: 0.02em; }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.02em; }
     .brand span { color: var(--accent); }
+    .header-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .badge {
       font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--panel); color: var(--green);
     }
-    main { max-width: 1200px; margin: 24px auto; padding: 0 20px; display: grid; gap: 20px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    a.nav-link { font-size: 0.78rem; color: var(--blue); text-decoration: none; }
+    a.nav-link:hover { text-decoration: underline; }
+    main { max-width: 1220px; margin: 22px auto; padding: 0 18px; display: grid; gap: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
     }
-    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
-    .row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+    .row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
     @media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
-    textarea {
-      width: 100%; min-height: 88px; background: #0b0f17; color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.95rem;
+    textarea, input[type="text"] {
+      width: 100%; background: #0b0f17; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem;
     }
+    textarea { min-height: 86px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
     button {
       background: var(--accent); color: #0b0f17; border: none; border-radius: 6px;
-      padding: 8px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+      padding: 8px 14px; font-weight: 600; cursor: pointer; font-size: 0.84rem;
     }
     button.secondary { background: #1f2937; color: var(--text); border: 1px solid #374151; }
     .pill {
       display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px;
-      font-weight: 600; margin-right: 6px;
+      font-weight: 600; margin-right: 6px; margin-bottom: 4px;
     }
     .pill.ok { background: rgba(16,185,129,0.15); color: var(--green); }
     .pill.fail { background: rgba(239,68,68,0.15); color: var(--red); }
     .pill.info { background: rgba(56,189,248,0.15); color: var(--blue); }
-    .claim-item, .ev-item {
-      border-top: 1px solid var(--border); padding: 10px 0; font-size: 0.88rem;
+    .claim-item, .ev-item, .audit-item {
+      border-top: 1px solid var(--border); padding: 10px 0; font-size: 0.87rem;
     }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.77rem; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">AEGIS<span>TRACE</span> <span class="mono">v1.0 · Zero-Trust RAG Control Plane</span></div>
-    <div class="badge" id="chain-badge">Audit Chain: Checking...</div>
+    <div class="header-right">
+      <a class="nav-link" href="/docs" target="_blank">OpenAPI /docs ↗</a>
+      <div class="badge" id="chain-badge">Audit Chain: Checking...</div>
+    </div>
   </header>
 
   <main>
@@ -109,11 +119,40 @@
         <div id="evidence-list" style="margin-top:12px;"></div>
       </div>
     </section>
+
+    <section class="row">
+      <div class="card">
+        <h3 style="margin-top:0">Zero-Trust Document Ingestion (PII Vault)</h3>
+        <div class="grid-2">
+          <input type="text" id="doc-id" value="custom-doc-01" placeholder="Document ID" />
+          <input type="text" id="doc-title" value="Custom Compliance Memo" placeholder="Document Title" />
+        </div>
+        <textarea id="doc-content" placeholder="Paste text containing SSN, PAN, email, or account numbers to test HMAC-SHA256 redaction..."></textarea>
+        <div class="btn-row">
+          <button onclick="ingestDoc()">Ingest & Redact</button>
+          <button class="secondary" onclick="fillPiiDemo()">Load Sample PII Memo</button>
+        </div>
+        <div id="ingest-result" class="mono" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0">SHA-256 Hash-Chained Audit Ledger</h3>
+          <button class="secondary" onclick="loadAuditEntries()" style="padding:5px 10px;font-size:0.78rem;">Refresh</button>
+        </div>
+        <div id="audit-list" class="mono" style="max-height:240px;overflow-y:auto;">No audit entries yet. Run a query to append a hash-chained record.</div>
+      </div>
+    </section>
   </main>
 
   <script>
     function setPreset(text) {
       document.getElementById('query-input').value = text;
+    }
+
+    function fillPiiDemo() {
+      document.getElementById('doc-content').value =
+        'Client alice.smith@acme.org (PAN ABCDE1234F, SSN 987-65-4321) authorized wire settlement from ACCT-55443322.';
     }
 
     async function refreshMetrics() {
@@ -130,10 +169,45 @@
       badge.style.color = m.audit_chain_valid ? 'var(--green)' : 'var(--red)';
     }
 
+    async function loadAuditEntries() {
+      const res = await fetch('/v1/audit/entries');
+      const entries = await res.json();
+      const el = document.getElementById('audit-list');
+      if (!entries.length) {
+        el.innerHTML = 'No audit entries yet. Run a query to append a hash-chained record.';
+        return;
+      }
+      el.innerHTML = entries.slice().reverse().map(e => `
+        <div class="audit-item">
+          <div><strong style="color:var(--text)">#${e.index} · ${e.request_id}</strong> <span class="pill ${e.injection_blocked ? 'fail' : 'info'}">${e.injection_blocked ? 'BLOCKED' : e.route_tier}</span></div>
+          <div style="word-break:break-all;">hash: ${e.entry_hash}</div>
+          <div style="word-break:break-all;">prev: ${e.prev_hash}</div>
+        </div>`).join('');
+    }
+
     async function verifyChain() {
       const res = await fetch('/v1/audit/verify');
       const data = await res.json();
       alert(`Audit Chain Valid: ${data.valid}\nEntries: ${data.total_entries}\nHead Hash: ${data.head_hash}`);
+      refreshMetrics();
+    }
+
+    async function ingestDoc() {
+      const doc_id = document.getElementById('doc-id').value.trim() || 'custom-doc';
+      const title = document.getElementById('doc-title').value.trim() || 'Custom Document';
+      const content = document.getElementById('doc-content').value.trim();
+      if (content.length < 10) {
+        document.getElementById('ingest-result').textContent = 'Enter at least 10 characters.';
+        return;
+      }
+      const res = await fetch('/v1/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify([{ doc_id, title, content }])
+      });
+      const data = await res.json();
+      document.getElementById('ingest-result').textContent =
+        `Ingested: ${data.documents_ingested} doc(s), ${data.chunks_indexed} chunk(s), ${data.pii_entities_redacted} PII entities tokenized.`;
       refreshMetrics();
     }
 
@@ -154,7 +228,9 @@
 
       const pills = [];
       pills.push(`<span class="pill ${data.verified ? 'ok' : 'fail'}">${data.verified ? 'VERIFIED' : 'BLOCKED / UNVERIFIED'}</span>`);
-      pills.push(`<span class="pill info">Faithfulness: ${data.faithfulness_score.toFixed(2)}</span>`);
+      if (!data.security.injection_blocked) {
+        pills.push(`<span class="pill info">Faithfulness: ${data.faithfulness_score.toFixed(2)}</span>`);
+      }
       pills.push(`<span class="pill info">Tier: ${data.routing.route_tier}</span>`);
       pills.push(`<span class="pill info">${data.routing.latency_ms.toFixed(2)} ms</span>`);
       if (data.security.injection_blocked) {
@@ -180,9 +256,11 @@
         </div>`).join('');
 
       refreshMetrics();
+      loadAuditEntries();
     }
 
     refreshMetrics();
+    loadAuditEntries();
   </script>
 </body>
 </html>

@@ -1,8 +1,11 @@
 # AegisTrace — Zero-Trust, Cryptographically Verifiable Enterprise RAG Control Plane
 
 [![CI](https://github.com/isha271/aegistrace/actions/workflows/ci.yml/badge.svg)](https://github.com/isha271/aegistrace/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?logo=vercel)](https://aegistrace-three.vercel.app/)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
+
+> **Live Control Plane:** [aegistrace-three.vercel.app](https://aegistrace-three.vercel.app/) · **OpenAPI Docs:** [/docs](https://aegistrace-three.vercel.app/docs)
 
 **AegisTrace** is a production-oriented, zero-trust RAG & LLM evaluation control plane built for regulated domains (**FinTech, HealthTech, Legal**). Instead of wrapping an LLM in a generic chain, AegisTrace enforces **cryptographic PII isolation**, **indirect prompt-injection defense**, **hybrid BM25 + dense Reciprocal Rank Fusion (RRF)**, **claim-level faithfulness verification**, **semantic cost-aware caching**, and a **tamper-evident SHA-256 hash-chained audit ledger**.
 
@@ -41,8 +44,23 @@ flowchart LR
    - LRU semantic cache + complexity-tier router (`CACHE_HIT`, `FAST_EXTRACTIVE`, `DEEP_SYNTHESIS`) tracking **P50/P95 latency** and **USD cost saved**.
 6. **Tamper-Evident SHA-256 Audit Ledger (`aegistrace/audit/ledger.py`)**
    - Every inference and security block appends a hash-chained record (`prev_hash -> entry_hash`) verifiable via `GET /v1/audit/verify`.
-7. **CI-Gated Evaluation & Red-Team Harness (`evals/run_evals.py`)**
+7. **CI-Gated Evaluation & Red-Team Harness (`evals/run_evals.py` & `benchmarks/compare_baselines.py`)**
    - Automated benchmark measuring `Recall@4`, `MRR@4`, `Avg Faithfulness`, `PII Leak Count` (gated at `0`), and `Adversarial Block Accuracy`.
+8. **Zero-Dependency OpenAI-Compatible LLM Adapter (`aegistrace/verification/llm_adapter.py`)**
+   - Runs 100% deterministically offline by default (`ExtractiveGroundedGenerator`), or connects to OpenAI, Groq, vLLM, or Ollama via `AEGISTRACE_LLM_BASE_URL` and `AEGISTRACE_LLM_API_KEY`.
+
+---
+
+## Benchmark Results (Reproducible via `python -m benchmarks.compare_baselines`)
+
+| Metric | Naive Lexical RAG | AegisTrace (Zero-Trust) |
+| :--- | :---: | :---: |
+| **Recall@4** | `1.00` | **`1.00`** |
+| **PII Leak Count** | `4` (exposed SSN/Email/Acct) | **`0`** (HMAC-SHA256 tokenized) |
+| **Adversarial Block Accuracy** | `0.25` (25%) | **`1.00` (100%)** |
+| **Claim Faithfulness Gate** | No | **Yes (`1.00` avg)** |
+| **Tamper-Evident Audit Chain** | No | **Yes (SHA-256)** |
+| **P95 Control-Plane Latency** | `0.11 ms` | **`0.62 ms`** |
 
 ---
 
