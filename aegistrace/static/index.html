@@ -37,6 +37,7 @@
     a.nav-link { font-size: 0.8rem; color: var(--blue); text-decoration: none; font-weight: 500; }
     a.nav-link:hover { text-decoration: underline; }
     main { max-width: 1220px; margin: 22px auto; padding: 0 18px; display: grid; gap: 18px; }
+    main > * { min-width: 0; }
 
     /* Hero */
     .hero {
@@ -102,7 +103,7 @@
     .verify-banner.fail { background: rgba(239,68,68,0.12); border-color: var(--red); color: #fecaca; }
     pre {
       background: #0b0f17; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
-      overflow-x: auto; font-size: 0.8rem; color: #e2e8f0; margin: 8px 0 0 0;
+      overflow-x: auto; max-width: 100%; font-size: 0.8rem; color: #e2e8f0; margin: 8px 0 0 0;
     }
     footer {
       border-top: 1px solid var(--border); padding: 18px 24px; text-align: center;
@@ -288,7 +289,7 @@ resp = client.chat.completions.create(
       banner.style.display = 'block';
       banner.className = `verify-banner ${data.valid ? 'ok' : 'fail'}`;
       banner.innerHTML = `<strong>${data.valid ? 'PASS: Cryptographic Chain Verified' : 'FAIL: Chain Tampering Detected'}</strong><br/>Entries: ${data.total_entries} · Head SHA-256: <code>${data.head_hash}</code>`;
-      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
       refreshMetrics();
     }
 
