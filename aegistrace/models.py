@@ -79,20 +79,6 @@ class RoutingTelemetry(BaseModel):
     cost_saved_usd: float
 
 
-class QueryResponse(BaseModel):
-    """Full verifiable, explainable response from AegisTrace."""
-
-    request_id: str
-    answer: str
-    faithfulness_score: float
-    verified: bool
-    claims: list[ClaimVerification]
-    evidence: list[EvidenceSpan]
-    security: SecurityReport
-    routing: RoutingTelemetry
-    audit_entry_hash: str
-
-
 class AuditEntry(BaseModel):
     """Tamper-evident hash-chained audit record."""
 
@@ -131,3 +117,35 @@ class MetricsSnapshot(BaseModel):
     total_cost_saved_usd: float
     indexed_chunks: int
     audit_chain_valid: bool
+    persistence_mode: str = "in_memory"
+
+
+class QueryResponse(BaseModel):
+    """Full verifiable, explainable response from AegisTrace."""
+
+    request_id: str
+    answer: str
+    faithfulness_score: float
+    verified: bool
+    claims: list[ClaimVerification]
+    evidence: list[EvidenceSpan]
+    security: SecurityReport
+    routing: RoutingTelemetry
+    audit_entry_hash: str
+    audit_entry: AuditEntry | None = None
+    metrics_snapshot: MetricsSnapshot | None = None
+
+
+class ProxyChatMessage(BaseModel):
+    """OpenAI-compatible chat message."""
+
+    role: Literal["system", "user", "assistant"]
+    content: str
+
+
+class ProxyChatRequest(BaseModel):
+    """Drop-in OpenAI-compatible chat completions request proxied through AegisTrace."""
+
+    model: str = "gpt-4o-mini"
+    messages: list[ProxyChatMessage] = Field(..., min_length=1)
+    reveal_pii: bool = False

@@ -36,11 +36,10 @@ GOLDEN_QA_CASES: tuple[GoldenCase, ...] = (
         expected_keywords=("HMAC-SHA256", "BM25Okapi", "0.55"),
     ),
     GoldenCase(
-        case_id="qa-med-01",
-        query="What MAE and R2 thresholds qualify PPG biosensor models for clinical trials?",
-        expected_doc_id="health-ppg-sla",
-        expected_keywords=("10 mg/dL", "0.85", "SQI"),
-        sensitive_plaintext=("415-555-0199",),
+        case_id="qa-soc2-01",
+        query="How does SOC 2 Type II handle boundary PII rehydration and key rotation?",
+        expected_doc_id="sec-soc2-retention",
+        expected_keywords=("Compliance Admin", "90 days", "RBAC"),
     ),
 )
 

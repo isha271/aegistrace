@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 import uuid
 
@@ -24,11 +25,16 @@ from aegistrace.retrieval.hybrid import HybridRetriever
 from aegistrace.routing.cache_router import SemanticCacheRouter
 from aegistrace.security.injection_guard import InjectionGuard
 from aegistrace.security.pii_vault import PIIVault
+from aegistrace.storage import MemoryStateStore, StateStore
 from aegistrace.verification.faithfulness import (
     AnswerGenerator,
     ExtractiveGroundedGenerator,
     FaithfulnessVerifier,
 )
+from aegistrace.verification.llm_adapter import OpenAICompatibleGenerator
+
+TELEMETRY_KEY = "telemetry_state"
+CUSTOM_DOCS_KEY = "custom_documents"
 
 
 class AegisEngine:
@@ -38,8 +44,10 @@ class AegisEngine:
         self,
         config: AegisConfig | None = None,
         generator: AnswerGenerator | None = None,
+        store: StateStore | None = None,
     ) -> None:
         self.config = config or AegisConfig()
+        self.store: StateStore = store or MemoryStateStore()
         self.vault = PIIVault(self.config.hmac_secret_hex)
         self.guard = InjectionGuard(self.config.injection_block_threshold)
         self.retriever = HybridRetriever(
@@ -47,21 +55,58 @@ class AegisEngine:
             b=self.config.bm25_b,
             rrf_k=self.config.rrf_k,
         )
-        self.generator: AnswerGenerator = generator or ExtractiveGroundedGenerator()
+        if generator is not None:
+            self.generator: AnswerGenerator = generator
+        elif os.getenv("AEGISTRACE_LLM_API_KEY", "").strip():
+            self.generator = OpenAICompatibleGenerator()
+        else:
+            self.generator = ExtractiveGroundedGenerator()
         self.verifier = FaithfulnessVerifier(self.config.faithfulness_threshold)
         self.router = SemanticCacheRouter(
             similarity_threshold=self.config.semantic_cache_threshold,
             max_entries=self.config.semantic_cache_max_entries,
         )
-        self.ledger = AuditLedger()
+        self.ledger = AuditLedger(store=self.store)
         self._blocked_injections: int = 0
         self._faithfulness_scores: list[float] = []
+        self._load_persisted_state()
 
-    def ingest(self, documents: list[DocumentInput]) -> IngestResponse:
-        """Redact PII, scan for indirect prompt injections, chunk, and index documents."""
+    def _load_persisted_state(self) -> None:
+        if self.store.mode == "in_memory":
+            return
+        t_state = self.store.get_json(TELEMETRY_KEY, {})
+        if isinstance(t_state, dict) and t_state:
+            self._blocked_injections = int(t_state.get("blocked_injections", 0))
+            self._faithfulness_scores = [float(x) for x in t_state.get("faithfulness_scores", [])]
+            self.router._total_queries = int(t_state.get("total_queries", 0))
+            self.router._cache_hits = int(t_state.get("cache_hits", 0))
+            self.router._total_cost_saved_usd = float(t_state.get("total_cost_saved_usd", 0.0))
+            self.router._latencies_ms = [float(x) for x in t_state.get("latencies_ms", [])]
+
+        custom_docs = self.store.get_json(CUSTOM_DOCS_KEY, [])
+        if isinstance(custom_docs, list) and custom_docs:
+            self._index_documents([DocumentInput(**d) for d in custom_docs], persist=False)
+
+    def _save_telemetry_state(self) -> None:
+        if self.store.mode == "in_memory":
+            return
+        self.store.set_json(
+            TELEMETRY_KEY,
+            {
+                "blocked_injections": self._blocked_injections,
+                "faithfulness_scores": self._faithfulness_scores[-200:],
+                "total_queries": self.router._total_queries,
+                "cache_hits": self.router._cache_hits,
+                "total_cost_saved_usd": self.router._total_cost_saved_usd,
+                "latencies_ms": self.router._latencies_ms[-200:],
+            },
+        )
+
+    def _index_documents(self, documents: list[DocumentInput], persist: bool) -> IngestResponse:
         total_chunks = 0
         total_pii = 0
         injection_flags: list[str] = []
+        accepted_docs: list[dict[str, object]] = []
 
         for doc in documents:
             guard_res = self.guard.inspect(doc.content)
@@ -81,6 +126,17 @@ class AegisEngine:
                 overlap_sentences=self.config.chunk_overlap_sentences,
             )
             total_chunks += self.retriever.add_chunks(chunks)
+            accepted_docs.append(doc.model_dump())
+
+        if persist and accepted_docs and self.store.mode != "in_memory":
+            existing = self.store.get_json(CUSTOM_DOCS_KEY, [])
+            if not isinstance(existing, list):
+                existing = []
+            existing_ids = {d.get("doc_id") for d in existing if isinstance(d, dict)}
+            for d in accepted_docs:
+                if d["doc_id"] not in existing_ids:
+                    existing.append(d)
+            self.store.set_json(CUSTOM_DOCS_KEY, existing)
 
         return IngestResponse(
             documents_ingested=len(documents) - len(injection_flags),
@@ -89,10 +145,17 @@ class AegisEngine:
             injection_flags=injection_flags,
         )
 
+    def ingest(self, documents: list[DocumentInput], persist: bool = True) -> IngestResponse:
+        """Redact PII, scan for indirect prompt injections, chunk, and index documents."""
+        return self._index_documents(documents, persist=persist)
+
     def query(self, request: QueryRequest) -> QueryResponse:
         """Execute zero-trust RAG inference with verification, caching, and audit logging."""
         t0 = time.perf_counter()
         request_id = f"req_{uuid.uuid4().hex[:12]}"
+
+        if self.store.mode != "in_memory":
+            self._load_persisted_state()
 
         redacted_query, q_pii_count = self.vault.redact(request.query)
         guard_res = self.guard.inspect(redacted_query)
@@ -105,15 +168,16 @@ class AegisEngine:
                 request_id=request_id,
                 redacted_query=redacted_query,
                 evidence_texts=[],
-                faithfulness_score=1.0,
+                faithfulness_score=0.0,
                 injection_blocked=True,
                 route_tier="FAST_EXTRACTIVE",
                 latency_ms=latency_ms,
             )
+            self._save_telemetry_state()
             return QueryResponse(
                 request_id=request_id,
                 answer="Request blocked by AegisTrace InjectionGuard due to adversarial instruction pattern.",
-                faithfulness_score=1.0,
+                faithfulness_score=0.0,
                 verified=False,
                 claims=[],
                 evidence=[],
@@ -133,6 +197,8 @@ class AegisEngine:
                     cost_saved_usd=saved_usd,
                 ),
                 audit_entry_hash=audit_entry.entry_hash,
+                audit_entry=audit_entry,
+                metrics_snapshot=self.metrics(),
             )
 
         cached_resp, cache_sim = self.router.lookup(redacted_query)
@@ -149,6 +215,7 @@ class AegisEngine:
                 route_tier="CACHE_HIT",
                 latency_ms=latency_ms,
             )
+            self._save_telemetry_state()
             answer_out = self.vault.rehydrate(cached_resp.answer) if request.reveal_pii else cached_resp.answer
             return QueryResponse(
                 request_id=request_id,
@@ -173,6 +240,8 @@ class AegisEngine:
                     cost_saved_usd=saved_usd,
                 ),
                 audit_entry_hash=audit_entry.entry_hash,
+                audit_entry=audit_entry,
+                metrics_snapshot=self.metrics(),
             )
 
         tier = self.router.select_tier(redacted_query)
@@ -205,8 +274,9 @@ class AegisEngine:
             route_tier=tier,
             latency_ms=latency_ms,
         )
+        self._save_telemetry_state()
+        snapshot = self.metrics()
 
-        # Cache the redacted, verified response so PII is never stored in cache.
         cacheable = QueryResponse(
             request_id=request_id,
             answer=raw_answer,
@@ -230,6 +300,8 @@ class AegisEngine:
                 cost_saved_usd=saved_usd,
             ),
             audit_entry_hash=audit_entry.entry_hash,
+            audit_entry=audit_entry,
+            metrics_snapshot=snapshot,
         )
         self.router.store(redacted_query, cacheable)
 
@@ -257,6 +329,7 @@ class AegisEngine:
             total_cost_saved_usd=float(r_stats["total_cost_saved_usd"]),
             indexed_chunks=self.retriever.chunk_count,
             audit_chain_valid=chain_check.valid,
+            persistence_mode=self.store.mode,
         )
 
     def verify_audit_chain(self) -> AuditVerifyResponse:
@@ -267,7 +340,7 @@ class AegisEngine:
 
 
 def default_demo_documents() -> list[DocumentInput]:
-    """Curated FinTech & HealthTech compliance documents for immediate local demos."""
+    """Curated Enterprise FinTech, Security & SOC 2 compliance documents."""
     return [
         DocumentInput(
             doc_id="fin-kyc-2026",
@@ -296,15 +369,15 @@ def default_demo_documents() -> list[DocumentInput]:
             ),
         ),
         DocumentInput(
-            doc_id="health-ppg-sla",
-            title="Non-Invasive Biosensor Telemetry & HIPAA Handling",
-            source="medtech-ops",
+            doc_id="sec-soc2-retention",
+            title="SOC 2 Type II Access Control & Key Rotation Standard",
+            source="infosec-governance",
             classification="RESTRICTED",
             content=(
-                "Dual-wavelength 660nm and 940nm PPG telemetry packets are validated by Signal Quality "
-                "Index (SQI) gating before inference. Models achieving MAE below 10 mg/dL and R2 above "
-                "0.85 qualify for clinical decision support trials. Patient contact phone 415-555-0199 "
-                "must remain redacted inside all model observability traces."
+                "Boundary PII rehydration is restricted strictly to Compliance Admin principals via "
+                "role-based access control (RBAC); Analyst roles receive tokenized pseudonyms only. "
+                "Cryptographic HMAC keys rotate every 90 days using versioned keyrings, and all "
+                "tamper-evident audit ledger roots are verified before compliance sign-off."
             ),
         ),
     ]
