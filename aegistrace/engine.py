@@ -311,6 +311,8 @@ class AegisEngine:
 
     def metrics(self) -> MetricsSnapshot:
         """Return aggregate control-plane metrics and ledger integrity state."""
+        if self.store.mode != "in_memory":
+            self._load_persisted_state()
         r_stats = self.router.stats
         avg_faith = (
             round(sum(self._faithfulness_scores) / len(self._faithfulness_scores), 4)
