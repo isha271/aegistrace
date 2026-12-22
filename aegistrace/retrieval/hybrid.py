@@ -44,6 +44,7 @@ class HybridRetriever:
         self._b = b
         self._rrf_k = rrf_k
         self._chunks: list[TextChunk] = []
+        self._chunk_ids: set[str] = set()
         self._doc_tokens: list[list[str]] = []
         self._doc_freqs: list[Counter[str]] = []
         self._df: Counter[str] = Counter()
@@ -52,10 +53,12 @@ class HybridRetriever:
         self._avg_dl: float = 0.0
 
     def add_chunks(self, chunks: list[TextChunk]) -> int:
-        """Index new chunks and rebuild IDF/BM25 statistics."""
-        if not chunks:
-            return 0
+        """Index new chunks (deduplicated by chunk_id) and rebuild IDF/BM25 statistics."""
+        added = 0
         for chunk in chunks:
+            if chunk.chunk_id in self._chunk_ids:
+                continue
+            self._chunk_ids.add(chunk.chunk_id)
             tokens = tokenize(f"{chunk.title} {chunk.text}")
             self._chunks.append(chunk)
             self._doc_tokens.append(tokens)
@@ -63,9 +66,11 @@ class HybridRetriever:
             self._doc_freqs.append(tf)
             for term in tf:
                 self._df[term] += 1
+            added += 1
 
-        self._rebuild_stats()
-        return len(chunks)
+        if added:
+            self._rebuild_stats()
+        return added
 
     def _rebuild_stats(self) -> None:
         n_docs = len(self._chunks)

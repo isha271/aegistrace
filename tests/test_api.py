@@ -100,3 +100,15 @@ def test_shared_store_prevents_split_brain(tmp_path: Path) -> None:
     assert verify_b.total_entries == 1
     assert verify_b.head_hash == resp.audit_entry_hash
     assert metrics_b.total_queries == 1
+
+
+def test_indexed_chunks_do_not_leak_on_metrics_or_verify(tmp_path: Path) -> None:
+    store_file = tmp_path / "chunk_dedup.json"
+    engine = AegisEngine(store=LocalFileStateStore(store_file))
+    engine.ingest(default_demo_documents(), persist=False)
+    engine.ingest([DocumentInput(doc_id="memo-1", title="Memo", content="Custom memo for dedup test.")], persist=True)
+
+    initial_chunks = engine.metrics().indexed_chunks
+    for _ in range(5):
+        engine.verify_audit_chain()
+        assert engine.metrics().indexed_chunks == initial_chunks

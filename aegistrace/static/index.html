@@ -132,9 +132,13 @@
         and a <strong>tamper-evident SHA-256 audit ledger</strong>.
       </p>
       <div class="cta-row">
-        <a class="btn-cta" href="mailto:ishrivastava271@gmail.com?subject=AegisTrace%20AI%20Security%20Audit">Book a Free AI Security Audit</a>
+        <a class="btn-cta" href="https://cal.com/isha-shrivastava/15min" target="_blank">Book a Free AI Security Audit (15 min)</a>
         <a class="btn-outline" href="#sandbox">Try Live Sandbox ↓</a>
         <a class="btn-outline" href="https://github.com/isha271/aegistrace" target="_blank">View Architecture on GitHub ↗</a>
+      </div>
+      <div class="mono" style="margin-top:10px;">
+        Prefer email? <a class="nav-link" href="mailto:ishrivastava271@gmail.com?subject=AegisTrace%20AI%20Security%20Audit">ishrivastava271@gmail.com</a> ·
+        Shared public demo — do not paste real sensitive data.
       </div>
     </section>
 
@@ -157,6 +161,7 @@
             <option value="analyst">Role: Analyst (PII Redacted)</option>
             <option value="compliance_admin">Role: Compliance Admin (Authorized)</option>
           </select>
+          <span class="mono">Public sandbox simulation — production enforces JWT / API-key RBAC.</span>
         </div>
         <div class="btn-row">
           <button class="secondary" onclick="setPreset('What is the AML Rule 4.2 wire transfer policy and flagged account?')">Preset: FinTech AML</button>
@@ -206,7 +211,7 @@
 
     <section class="card" id="proxy-integration">
       <h3 style="margin-top:0">Drop-In OpenAI-Compatible Proxy (2-Line Integration)</h3>
-      <p class="mono" style="margin-top:0">Point your existing OpenAI SDK or HTTP client to <code>/v1/proxy/chat/completions</code> to enforce PII redaction, injection blocking, and SHA-256 audit logging automatically.</p>
+      <p class="mono" style="margin-top:0">The live sandbox runs a deterministic local engine (~18 ms), while <code>/v1/proxy/chat/completions</code> wraps live OpenAI / Anthropic / Gemini traffic to enforce PII redaction, injection blocking, and SHA-256 audit logging automatically.</p>
       <pre>from openai import OpenAI
 
 client = OpenAI(base_url="https://aegistrace-three.vercel.app/v1/proxy", api_key="your-key")
@@ -272,7 +277,13 @@ resp = client.chat.completions.create(
         </div>`).join('');
     }
 
+    function clearVerifyBanner() {
+      const banner = document.getElementById('verify-banner');
+      if (banner) banner.style.display = 'none';
+    }
+
     async function loadAuditEntries() {
+      clearVerifyBanner();
       const res = await fetch('/v1/audit/entries');
       const entries = await res.json();
       if (entries.length >= localAuditCache.length) {
@@ -315,6 +326,7 @@ resp = client.chat.completions.create(
     async function runQuery() {
       const query = document.getElementById('query-input').value.trim();
       if (!query) return;
+      clearVerifyBanner();
       const role = document.getElementById('rbac-role').value;
       const reveal_pii = role === 'compliance_admin';
       const res = await fetch('/v1/query', {
