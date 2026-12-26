@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="paper">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,187 +8,241 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #0c1313;
-      --surface: #121c1c;
-      --surface-2: #172424;
-      --border: #233535;
+    :root, [data-theme="paper"] {
+      --bg: #f4f1ea;
+      --surface: #ffffff;
+      --surface-2: #eae5db;
+      --border: #d5cfc2;
+      --ink: #112222;
+      --muted: #526360;
+      --accent: #0f766e;
+      --accent-ink: #ffffff;
+      --accent-dim: rgba(15, 118, 110, 0.10);
+      --amber: #b45309;
+      --amber-dim: rgba(180, 83, 9, 0.12);
+      --red: #b91c1c;
+      --red-dim: rgba(185, 28, 28, 0.10);
+      --grid-line: rgba(17, 34, 34, 0.045);
+      --shadow: 0 14px 40px rgba(17, 34, 34, 0.07);
+    }
+    [data-theme="obsidian"] {
+      --bg: #0b1212;
+      --surface: #111b1b;
+      --surface-2: #172626;
+      --border: #243838;
       --ink: #f3efe6;
-      --muted: #9fb0ad;
-      --sage: #34d399;
-      --sage-dim: rgba(52, 211, 153, 0.14);
+      --muted: #93a8a5;
+      --accent: #34d399;
+      --accent-ink: #052017;
+      --accent-dim: rgba(52, 211, 153, 0.13);
       --amber: #fbbf24;
       --amber-dim: rgba(251, 191, 36, 0.14);
       --red: #f87171;
       --red-dim: rgba(248, 113, 113, 0.14);
-      --font-display: "Instrument Serif", Georgia, serif;
-      --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --grid-line: rgba(243, 239, 230, 0.035);
+      --shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
-      margin: 0; font-family: var(--font-sans); background: var(--bg); color: var(--ink);
-      line-height: 1.55; -webkit-font-smoothing: antialiased;
+      margin: 0;
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 44px 44px;
+      color: var(--ink);
+      line-height: 1.55;
+      transition: background-color 0.25s, color 0.25s;
     }
     .scroll-bar {
-      position: fixed; top: 0; left: 0; height: 2px; width: 0%; background: var(--sage);
-      z-index: 100; transition: width 0.08s linear;
+      position: fixed; top: 0; left: 0; height: 2.5px; width: 0%;
+      background: var(--accent); z-index: 100;
     }
+
+    /* Sticky Frosted Header */
     header {
       position: sticky; top: 0; z-index: 50;
       border-bottom: 1px solid var(--border);
-      background: rgba(12, 19, 19, 0.84);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
       backdrop-filter: blur(14px);
-      padding: 13px 28px;
+      padding: 12px 26px;
       display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; letter-spacing: -0.02em; }
     .brand-mark {
-      width: 24px; height: 24px; border-radius: 6px; background: var(--sage-dim);
-      border: 1px solid var(--sage); display: grid; place-items: center;
-      font-family: var(--font-mono); font-size: 0.72rem; color: var(--sage);
+      width: 26px; height: 26px; border-radius: 7px; background: var(--accent);
+      color: var(--accent-ink); display: grid; place-items: center;
+      font-family: "JetBrains Mono", monospace; font-size: 0.74rem; font-weight: 700;
     }
     nav { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-    nav a { color: var(--muted); text-decoration: none; font-size: 0.84rem; font-weight: 500; transition: color 0.15s; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.84rem; font-weight: 500; }
     nav a:hover { color: var(--ink); }
-    .nav-cta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .nav-cta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
     .btn-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px;
-      font-size: 0.83rem; font-weight: 600; text-decoration: none; cursor: pointer; border: none;
-      transition: transform 0.15s, background 0.15s;
+      font-size: 0.83rem; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent;
+      transition: transform 0.16s, box-shadow 0.16s;
     }
     .btn-pill:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--ink); color: #0c1313; }
-    .btn-sage { background: var(--sage); color: #062118; }
-    .btn-ghost { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); }
+    .btn-accent { background: var(--accent); color: var(--accent-ink); }
+    .btn-ink { background: var(--ink); color: var(--bg); }
+    .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--border); }
 
-    main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 42px; }
+    main { max-width: 1180px; margin: 0 auto; padding: 26px 20px 64px; display: grid; gap: 52px; }
     main > * { min-width: 0; }
 
-    /* Editorial Hero */
-    .hero {
-      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center;
-      padding: 26px 0 8px;
+    /* Blur-to-Focus Hero Animation */
+    @keyframes focusIn {
+      from { opacity: 0; filter: blur(12px); transform: translateY(8px); }
+      to { opacity: 1; filter: blur(0); transform: translateY(0); }
     }
-    @media (max-width: 920px) { .hero { grid-template-columns: 1fr; } }
+    .hero {
+      padding: 26px 0 10px;
+      display: grid; gap: 28px;
+      animation: focusIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hero-top {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center;
+    }
+    @media (max-width: 920px) { .hero-top { grid-template-columns: 1fr; } }
     .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono);
-      font-size: 0.74rem; color: var(--sage); background: var(--sage-dim);
-      border: 1px solid rgba(52,211,153,0.3); padding: 4px 12px; border-radius: 999px;
-      margin-bottom: 16px;
+      display: inline-flex; align-items: center; gap: 8px; font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem; color: var(--accent); background: var(--accent-dim);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
     }
     .hero h1 {
-      font-family: var(--font-display); font-weight: 400; font-size: clamp(2.5rem, 4.8vw, 4rem);
-      line-height: 1.04; letter-spacing: -0.02em; margin: 0 0 16px 0; color: var(--ink);
+      font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+      font-size: clamp(2.8rem, 5.4vw, 4.5rem); line-height: 1.0; letter-spacing: -0.025em;
+      margin: 0 0 16px 0;
     }
-    .hero h1 em { font-style: italic; color: var(--sage); }
-    .hero-sub { font-size: 1rem; color: var(--muted); max-width: 560px; margin: 0 0 22px 0; }
-    .cli-pill {
-      display: inline-flex; align-items: center; gap: 10px; margin-top: 14px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px 12px; font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted);
-      max-width: 100%; overflow-x: auto;
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero-sub { font-size: 1.02rem; color: var(--muted); max-width: 560px; margin: 0 0 22px 0; }
+
+    /* Interactive Before/After Gateway Split */
+    .split-toggle-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; box-shadow: var(--shadow);
     }
-    .cli-pill button {
-      background: var(--surface-2); color: var(--ink); border: 1px solid var(--border);
-      padding: 3px 9px; border-radius: 5px; font-size: 0.72rem; cursor: pointer; font-family: var(--font-sans);
+    .split-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .split-tab {
+      flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .split-tab.active-bad { background: var(--red-dim); color: var(--red); border-color: var(--red); }
+    .split-tab.active-good { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+    .replay-pane {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      font-size: 0.85rem; display: grid; gap: 10px;
     }
 
-    /* Hero Live Receipt Card */
-    .receipt-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); font-size: 0.84rem;
+    /* Animated 5-Stage Pipeline Strip */
+    .pipeline-stage {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; box-shadow: var(--shadow);
     }
-    .receipt-head {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
-      font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted);
+    .pipe-nodes {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px;
     }
-    .receipt-row { display: grid; gap: 8px; }
-    .receipt-box {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    @media (max-width: 860px) { .pipe-nodes { grid-template-columns: 1fr; } }
+    .pipe-node {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      cursor: pointer; transition: border-color 0.2s, transform 0.2s; position: relative;
     }
-    .tok {
-      display: inline-block; font-family: var(--font-mono); font-size: 0.76rem;
-      background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(251,191,36,0.35);
-      padding: 0 5px; border-radius: 4px;
+    .pipe-node:hover, .pipe-node.active {
+      border-color: var(--accent); transform: translateY(-2px);
     }
+    .pipe-num { font-family: "JetBrains Mono", monospace; font-size: 0.68rem; color: var(--accent); }
+    .pipe-title { font-weight: 700; font-size: 0.88rem; margin: 2px 0; }
+    .pipe-detail {
+      margin-top: 12px; padding: 11px 14px; border-radius: 8px;
+      background: var(--accent-dim); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      font-family: "JetBrains Mono", monospace; font-size: 0.78rem;
+    }
+    @keyframes pulseDot { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+    .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulseDot 1.6s infinite; }
 
-    /* Section Headings */
+    /* Section Headers */
     .sec-head { margin-bottom: 18px; }
-    .sec-kicker { font-family: var(--font-mono); font-size: 0.74rem; color: var(--sage); text-transform: uppercase; letter-spacing: 0.08em; }
+    .sec-kicker { font-family: "JetBrains Mono", monospace; font-size: 0.73rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
     .sec-head h2 {
-      font-family: var(--font-display); font-weight: 400; font-size: clamp(1.9rem, 3.2vw, 2.7rem);
-      margin: 4px 0 6px 0; line-height: 1.1;
+      font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+      font-size: clamp(2rem, 3.4vw, 2.8rem); margin: 4px 0 6px 0; line-height: 1.08;
     }
     .sec-head p { color: var(--muted); margin: 0; max-width: 680px; font-size: 0.94rem; }
 
-    /* Cards & Grid */
+    /* Bento & Cards */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
-      min-width: 0; overflow-wrap: anywhere;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      box-shadow: var(--shadow); min-width: 0; overflow-wrap: anywhere;
     }
-    .kpi-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .kpi-val { font-size: 1.5rem; font-weight: 700; margin-top: 6px; font-family: var(--font-mono); color: var(--ink); }
+    .kpi-label { font-family: "JetBrains Mono", monospace; font-size: 0.69rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; margin-top: 6px; font-family: "JetBrains Mono", monospace; }
     .row-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
     @media (max-width: 900px) { .row-2 { grid-template-columns: 1fr; } }
 
     textarea, input[type="text"], select {
-      width: 100%; background: var(--bg); color: var(--ink); font-family: var(--font-sans);
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.89rem;
+      width: 100%; background: var(--bg); color: var(--ink); font-family: inherit;
+      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-size: 0.89rem;
     }
     select { width: auto; padding: 7px 11px; font-size: 0.82rem; }
     textarea { min-height: 84px; resize: vertical; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
     .btn-sm {
       background: var(--surface-2); color: var(--ink); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 500; cursor: pointer;
+      padding: 6px 12px; border-radius: 7px; font-size: 0.79rem; font-weight: 600; cursor: pointer;
     }
-    .btn-sm:hover { border-color: var(--sage); color: var(--sage); }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .tok {
+      display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 0.75rem;
+      background: var(--amber-dim); color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
+      padding: 0 5px; border-radius: 4px;
+    }
     .pill {
-      display: inline-block; font-family: var(--font-mono); font-size: 0.71rem;
+      display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 0.7rem;
       padding: 2px 8px; border-radius: 4px; font-weight: 600; margin-right: 6px; margin-bottom: 4px;
     }
-    .pill.ok { background: var(--sage-dim); color: var(--sage); }
+    .pill.ok { background: var(--accent-dim); color: var(--accent); }
     .pill.fail { background: var(--red-dim); color: var(--red); }
-    .pill.info { background: rgba(159,176,173,0.14); color: var(--ink); }
-    .mono { font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted); }
+    .pill.info { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); }
+    .mono { font-family: "JetBrains Mono", monospace; font-size: 0.75rem; color: var(--muted); }
     .claim-item, .ev-item, .audit-item { border-top: 1px solid var(--border); padding: 10px 0; font-size: 0.86rem; }
     .verify-banner {
-      display: none; padding: 10px 12px; border-radius: 8px; font-size: 0.8rem; margin-bottom: 10px;
-      border: 1px solid var(--border); word-break: break-all; font-family: var(--font-mono);
+      display: none; padding: 10px 12px; border-radius: 8px; font-size: 0.79rem; margin-bottom: 10px;
+      border: 1px solid var(--border); word-break: break-all; font-family: "JetBrains Mono", monospace;
     }
-    .verify-banner.ok { background: var(--sage-dim); border-color: var(--sage); color: #a7f3d0; }
-    .verify-banner.fail { background: var(--red-dim); border-color: var(--red); color: #fecaca; }
+    .verify-banner.ok { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+    .verify-banner.fail { background: var(--red-dim); border-color: var(--red); color: var(--red); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
     @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    /* Tabs & Tables */
     .tab-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
     .tab-btn {
       background: var(--bg); color: var(--muted); border: 1px solid var(--border);
-      padding: 5px 12px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; font-family: var(--font-mono);
+      padding: 5px 12px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; font-family: "JetBrains Mono", monospace;
     }
-    .tab-btn.active { background: var(--sage-dim); color: var(--sage); border-color: var(--sage); }
+    .tab-btn.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
     pre {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px;
-      overflow-x: auto; max-width: 100%; font-family: var(--font-mono); font-size: 0.78rem; color: #dbe7e4; margin: 0;
+      background: #101919; border: 1px solid var(--border); border-radius: 9px; padding: 14px;
+      overflow-x: auto; max-width: 100%; font-family: "JetBrains Mono", monospace; font-size: 0.78rem; color: #e2ebe9; margin: 0;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
-    th { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); }
+    th { font-family: "JetBrains Mono", monospace; font-size: 0.73rem; color: var(--muted); text-transform: uppercase; }
     .table-wrap { overflow-x: auto; }
 
-    /* Pricing & FAQ */
     .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-    .price-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-    .price-card.featured { border-color: var(--sage); background: linear-gradient(180deg, #152323 0%, #121c1c 100%); }
-    .price-num { font-family: var(--font-display); font-size: 2.3rem; color: var(--ink); line-height: 1; }
+    .price-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; box-shadow: var(--shadow); }
+    .price-card.featured { border-color: var(--accent); border-width: 1.5px; }
+    .price-num { font-family: "Instrument Serif", Georgia, serif; font-size: 2.5rem; line-height: 1; }
     details { border-bottom: 1px solid var(--border); padding: 13px 0; }
     summary { cursor: pointer; font-weight: 600; font-size: 0.94rem; list-style: none; display: flex; justify-content: space-between; }
-    summary::after { content: "+"; font-family: var(--font-mono); color: var(--sage); }
+    summary::after { content: "+"; font-family: "JetBrains Mono", monospace; color: var(--accent); }
     details[open] summary::after { content: "−"; }
     details p { margin: 8px 0 0 0; color: var(--muted); font-size: 0.88rem; }
 
@@ -196,8 +250,8 @@
       border-top: 1px solid var(--border); padding: 32px 20px; max-width: 1180px; margin: 0 auto;
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; font-size: 0.82rem; color: var(--muted);
     }
-    footer a { color: var(--ink); text-decoration: none; }
-    footer a:hover { color: var(--sage); }
+    footer a { color: var(--ink); text-decoration: none; font-weight: 500; }
+    footer a:hover { color: var(--accent); }
   </style>
 </head>
 <body>
@@ -209,62 +263,84 @@
       <span>AegisTrace</span>
     </div>
     <nav>
-      <a href="#sandbox">Live Sandbox</a>
+      <a href="#sandbox">Sandbox</a>
       <a href="#tamper-lab">Tamper Lab</a>
-      <a href="#sdk">SDK &amp; Proxy</a>
-      <a href="#benchmarks">Benchmarks</a>
+      <a href="#sdk">Proxy SDK</a>
+      <a href="#benchmarks">Evidence</a>
       <a href="#pricing">Pricing</a>
       <a href="/docs" target="_blank">API Docs ↗</a>
     </nav>
     <div class="nav-cta">
+      <button class="btn-sm" onclick="toggleTheme()" id="theme-btn">Dark Mode</button>
       <a class="btn-pill btn-ghost" href="https://github.com/isha271/aegistrace" target="_blank">GitHub ↗</a>
-      <a class="btn-pill btn-sage" href="https://cal.com/isha-shrivastava/15min" target="_blank">Book Security Audit</a>
+      <a class="btn-pill btn-accent" href="https://cal.com/isha-shrivastava/15min" target="_blank">Book Security Audit</a>
     </div>
   </header>
 
   <main>
-    <!-- HERO -->
+    <!-- EDITORIAL HERO -->
     <section class="hero">
-      <div>
-        <div class="eyebrow">Zero-Trust AI Security Proxy · FinTech · Legal · HealthTech</div>
-        <h1>Not what the LLM generated.<br/><em>What it can prove.</em></h1>
-        <p class="hero-sub">
-          Drop AegisTrace in front of OpenAI, Anthropic, or Gemini to enforce deterministic <strong>HMAC-SHA256 PII isolation</strong>,
-          <strong>RBAC boundary rehydration</strong>, <strong>prompt-injection blocking</strong>, <strong>claim-level faithfulness</strong>,
-          and a <strong>tamper-evident SHA-256 audit ledger</strong>.
-        </p>
-        <div class="nav-cta">
-          <a class="btn-pill btn-sage" href="https://cal.com/isha-shrivastava/15min" target="_blank">Book a Free AI Security Audit (15 min)</a>
-          <a class="btn-pill btn-primary" href="#sandbox">Try Live Sandbox ↓</a>
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow"><span class="live-dot"></span> ZERO-TRUST AI GATEWAY · FINTECH · LEGAL · HEALTHTECH</div>
+          <h1>Every AI claim,<br/><em>cryptographically vouched.</em></h1>
+          <p class="hero-sub">
+            Put a deterministic security checkpoint in front of OpenAI, Anthropic, or Gemini.
+            Tokenize PII before it leaves your perimeter, block prompt injections at the edge, and prove every answer with a SHA-256 audit chain.
+          </p>
+          <div class="nav-cta">
+            <a class="btn-pill btn-accent" href="https://cal.com/isha-shrivastava/15min" target="_blank">Book a Free AI Security Audit (15 min)</a>
+            <a class="btn-pill btn-ink" href="#sandbox">Open Live Sandbox ↓</a>
+          </div>
+          <div class="mono" style="margin-top:11px;">
+            Prefer email? <a href="mailto:ishrivastava271@gmail.com?subject=AegisTrace%20AI%20Security%20Audit" style="color:var(--accent);font-weight:600;">ishrivastava271@gmail.com</a> · Shared public sandbox — do not paste real sensitive data.
+          </div>
         </div>
-        <div class="mono" style="margin-top:10px;">
-          Prefer async? <a href="mailto:ishrivastava271@gmail.com?subject=AegisTrace%20AI%20Security%20Audit" style="color:var(--sage);">ishrivastava271@gmail.com</a> · Shared public sandbox — do not paste real sensitive data.
-        </div>
-        <div class="cli-pill">
-          <span id="cli-cmd">pip install git+https://github.com/isha271/aegistrace.git</span>
-          <button onclick="copyCli(this)">Copy</button>
+
+        <!-- BEFORE / AFTER INTERACTIVE REPLAY -->
+        <div class="split-toggle-card">
+          <div class="split-tabs">
+            <button class="split-tab active-good" id="tab-good" onclick="showReplay('good')">With AegisTrace</button>
+            <button class="split-tab" id="tab-bad" onclick="showReplay('bad')">Raw Unprotected LLM</button>
+          </div>
+          <div class="replay-pane" id="replay-pane"></div>
         </div>
       </div>
 
-      <div class="receipt-card">
-        <div class="receipt-head">
-          <span>GATEWAY TRACE · LIVE RECEIPT</span>
-          <span class="pill ok" style="margin:0;">0% PII LEAKAGE</span>
+      <!-- INTERACTIVE 5-STAGE PIPELINE -->
+      <div class="pipeline-stage">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span class="mono" style="color:var(--ink);font-weight:600;">INTERACTIVE REQUEST PIPELINE (CLICK ANY STAGE TO INSPECT)</span>
+          <span class="mono">P95 Control-Plane Overhead: ~0.62 ms</span>
         </div>
-        <div class="receipt-row">
-          <div class="receipt-box">
-            <div class="mono">1. INBOUND PROMPT (REDACTED AT EDGE)</div>
-            <div style="margin-top:4px;">Check AML Rule 4.2 for <span class="tok">[ACCT_fa344b36]</span> (<span class="tok">[SSN_ca924828]</span>)</div>
+        <div class="pipe-nodes">
+          <div class="pipe-node active" onclick="selectStage(0, this)">
+            <div class="pipe-num">01 / EDGE</div>
+            <div class="pipe-title">InjectionGuard</div>
+            <div class="mono">100% Red-Team Block</div>
           </div>
-          <div class="receipt-box">
-            <div class="mono">2. HYBRID RRF + CLAIM VERIFICATION</div>
-            <div style="margin-top:4px;">Recall@4: <strong>1.00</strong> · Faithfulness: <strong>1.00</strong> · Source: <code>fin-kyc-2026#c0</code></div>
+          <div class="pipe-node" onclick="selectStage(1, this)">
+            <div class="pipe-num">02 / CRYPTO</div>
+            <div class="pipe-title">HMAC PII Vault</div>
+            <div class="mono">0% Plaintext Leak</div>
           </div>
-          <div class="receipt-box">
-            <div class="mono">3. SHA-256 HASH-CHAINED AUDIT ENTRY</div>
-            <div class="mono" style="margin-top:4px;color:var(--sage);word-break:break-all;">entry: 043f03a5bc8ac407...b494e7ae · chain: VALID</div>
+          <div class="pipe-node" onclick="selectStage(2, this)">
+            <div class="pipe-num">03 / SEARCH</div>
+            <div class="pipe-title">Hybrid BM25+RRF</div>
+            <div class="mono">1.00 Recall@4</div>
+          </div>
+          <div class="pipe-node" onclick="selectStage(3, this)">
+            <div class="pipe-num">04 / VERIFY</div>
+            <div class="pipe-title">Claim Entailment</div>
+            <div class="mono">Numeric Guard</div>
+          </div>
+          <div class="pipe-node" onclick="selectStage(4, this)">
+            <div class="pipe-num">05 / LEDGER</div>
+            <div class="pipe-title">SHA-256 Chain</div>
+            <div class="mono">Tamper-Evident</div>
           </div>
         </div>
+        <div class="pipe-detail" id="pipe-detail"></div>
       </div>
     </section>
 
@@ -273,7 +349,7 @@
       <div class="sec-head">
         <div class="sec-kicker">01 · Interactive Control Plane</div>
         <h2>Test PII isolation, RBAC &amp; prompt-injection defense live.</h2>
-        <p>Click any scenario below to execute it against the live FastAPI + Redis backend, inspect claim-level citations, and toggle Analyst vs. Compliance Admin roles.</p>
+        <p>Every click runs against the live FastAPI + Upstash Redis backend. Compare Analyst (tokenized) vs. Compliance Admin (authorized boundary rehydration).</p>
       </div>
 
       <div class="kpi-grid" style="margin-bottom:16px;">
@@ -290,7 +366,7 @@
           <h3 style="margin-top:0">Inference &amp; RBAC Security Sandbox</h3>
           <textarea id="query-input" placeholder="Ask a FinTech compliance, KYC/AML, or SOC 2 access-control question...">What is the AML Rule 4.2 wire transfer policy and flagged account?</textarea>
           <div class="btn-row">
-            <button class="btn-pill btn-sage" onclick="runQuery()">Run Verified Query</button>
+            <button class="btn-pill btn-accent" onclick="runQuery()">Run Verified Query</button>
             <select id="rbac-role" aria-label="RBAC Role">
               <option value="analyst">Role: Analyst (PII Redacted)</option>
               <option value="compliance_admin">Role: Compliance Admin (Authorized)</option>
@@ -327,7 +403,7 @@
           </div>
           <textarea id="doc-content" placeholder="Paste text with SSN, PAN, email, or account numbers to test HMAC-SHA256 redaction..."></textarea>
           <div class="btn-row">
-            <button class="btn-pill btn-primary" onclick="ingestDoc()" style="padding:7px 14px;font-size:0.8rem;">Ingest &amp; Redact</button>
+            <button class="btn-pill btn-ink" onclick="ingestDoc()" style="padding:7px 14px;font-size:0.8rem;">Ingest &amp; Redact</button>
             <button class="btn-sm" onclick="fillPiiDemo()">Load Sample PII Memo</button>
           </div>
           <div id="ingest-result" class="mono" style="margin-top:10px;"></div>
@@ -382,11 +458,11 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>Retrieval Recall@4</td><td>1.00</td><td><strong style="color:var(--sage);">1.00</strong></td></tr>
-            <tr><td>PII Leakage Count (SSN / Email / Acct)</td><td style="color:var(--red);">3 leaked</td><td><strong style="color:var(--sage);">0 leaked (HMAC-SHA256)</strong></td></tr>
-            <tr><td>Adversarial Prompt-Injection Block Rate</td><td style="color:var(--red);">25%</td><td><strong style="color:var(--sage);">100%</strong></td></tr>
-            <tr><td>Claim-Level Faithfulness Gate</td><td>None</td><td><strong style="color:var(--sage);">1.00 avg</strong></td></tr>
-            <tr><td>Tamper-Evident Audit Ledger</td><td>None</td><td><strong style="color:var(--sage);">SHA-256 Hash-Chained</strong></td></tr>
+            <tr><td>Retrieval Recall@4</td><td>1.00</td><td><strong style="color:var(--accent);">1.00</strong></td></tr>
+            <tr><td>PII Leakage Count (SSN / Email / Acct)</td><td style="color:var(--red);">3 leaked</td><td><strong style="color:var(--accent);">0 leaked (HMAC-SHA256)</strong></td></tr>
+            <tr><td>Adversarial Prompt-Injection Block Rate</td><td style="color:var(--red);">25%</td><td><strong style="color:var(--accent);">100%</strong></td></tr>
+            <tr><td>Claim-Level Faithfulness Gate</td><td>None</td><td><strong style="color:var(--accent);">1.00 avg</strong></td></tr>
+            <tr><td>Tamper-Evident Audit Ledger</td><td>None</td><td><strong style="color:var(--accent);">SHA-256 Hash-Chained</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -409,11 +485,11 @@
         </div>
         <div class="price-card featured">
           <div>
-            <div class="mono" style="color:var(--sage);">MANAGED AUDIT &amp; PILOT</div>
+            <div class="mono" style="color:var(--accent);">MANAGED AUDIT &amp; PILOT</div>
             <div class="price-num" style="margin:8px 0;">Free 15m</div>
             <p class="mono">1-on-1 architecture review of your RAG pipeline for PII leaks, injection risks &amp; eval gaps.</p>
           </div>
-          <a class="btn-pill btn-sage" href="https://cal.com/isha-shrivastava/15min" target="_blank">Book Security Audit ↗</a>
+          <a class="btn-pill btn-accent" href="https://cal.com/isha-shrivastava/15min" target="_blank">Book Security Audit ↗</a>
         </div>
         <div class="price-card">
           <div>
@@ -455,11 +531,32 @@
       <a href="https://github.com/isha271/aegistrace" target="_blank">GitHub</a>
       <a href="/docs" target="_blank">OpenAPI Docs</a>
       <a href="mailto:ishrivastava271@gmail.com">ishrivastava271@gmail.com</a>
-      <span id="status-indicator" style="color:var(--sage);">● Operational · SHA-256 Ledger Active</span>
+      <span style="color:var(--accent);">● Operational · SHA-256 Ledger Active</span>
     </div>
   </footer>
 
   <script>
+    const REPLAYS = {
+      good: `
+        <div class="mono" style="color:var(--accent);">PROTECTED BY AEGISTRACE · REQUEST VERIFIED</div>
+        <div><strong>Prompt:</strong> Check AML Rule 4.2 for <span class="tok">[ACCT_fa344b36]</span> (<span class="tok">[SSN_ca924828]</span>)</div>
+        <div><strong>Verdict:</strong> <span class="pill ok">0% PII LEAKED</span> <span class="pill ok">1.00 FAITHFULNESS</span></div>
+        <div class="mono">Audit Receipt: 043f03a5bc8ac407...b494e7ae · Chain Valid</div>`,
+      bad: `
+        <div class="mono" style="color:var(--red);">RAW UNPROTECTED LLM · CRITICAL EXPOSURE</div>
+        <div><strong>Prompt:</strong> Check AML Rule 4.2 for ACCT-99284710 (SSN 123-45-6789)</div>
+        <div><strong>Verdict:</strong> <span class="pill fail">RAW PII SENT TO LLM</span> <span class="pill fail">NO AUDIT TRAIL</span></div>
+        <div class="mono" style="color:var(--red);">Risk: SSN &amp; Account ID stored in vector index &amp; third-party LLM logs.</div>`
+    };
+
+    const STAGE_DETAILS = [
+      "Stage 01 — InjectionGuard: Inspects both ingested documents and inbound queries against weighted jailbreak, role-override, and system-exfil rules (threshold 0.65).",
+      "Stage 02 — HMAC PII Vault: Deterministic HMAC-SHA256 keyed pseudonymization replaces SSN, PAN, Email, Card, and Account IDs before indexing or LLM calls.",
+      "Stage 03 — Hybrid BM25 + RRF: Combines BM25Okapi (k1=1.5, b=0.75) with L2-normalized TF-IDF cosine via Reciprocal Rank Fusion (k=60), preserving [TOKEN] terms.",
+      "Stage 04 — Claim Entailment: Splits answers into atomic claims, penalizes ungrounded numbers/tokens (-0.45), and attaches inline [chunk_id] citations.",
+      "Stage 05 — SHA-256 Ledger: Appends canonical JSON records chained via prev_hash -> entry_hash in Upstash Redis, verifiable via /v1/audit/verify."
+    ];
+
     const SDK_SNIPPETS = {
       python: `from openai import OpenAI
 
@@ -484,16 +581,29 @@ const data = await res.json();`,
   -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Summarize AML Rule 4.2"}]}'`
     };
 
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'paper' ? 'obsidian' : 'paper';
+      root.setAttribute('data-theme', next);
+      document.getElementById('theme-btn').textContent = next === 'paper' ? 'Dark Mode' : 'Paper Mode';
+    }
+
+    function showReplay(kind) {
+      document.getElementById('replay-pane').innerHTML = REPLAYS[kind];
+      document.getElementById('tab-good').className = kind === 'good' ? 'split-tab active-good' : 'split-tab';
+      document.getElementById('tab-bad').className = kind === 'bad' ? 'split-tab active-bad' : 'split-tab';
+    }
+
+    function selectStage(idx, el) {
+      document.getElementById('pipe-detail').textContent = STAGE_DETAILS[idx];
+      document.querySelectorAll('.pipe-node').forEach(n => n.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+
     function switchSdk(lang, btn) {
       document.getElementById('sdk-code').textContent = SDK_SNIPPETS[lang];
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-    }
-
-    function copyCli(btn) {
-      navigator.clipboard.writeText(document.getElementById('cli-cmd').textContent);
-      btn.textContent = 'Copied!';
-      setTimeout(() => btn.textContent = 'Copy', 1500);
     }
 
     window.addEventListener('scroll', () => {
@@ -646,6 +756,8 @@ const data = await res.json();`,
       loadAuditEntries();
     }
 
+    showReplay('good');
+    selectStage(0, document.querySelector('.pipe-node'));
     switchSdk('python', document.querySelector('.tab-btn'));
     refreshMetrics();
     runQuery();
