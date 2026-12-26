@@ -272,6 +272,17 @@
     }
     footer a { color: var(--ink); text-decoration: none; font-weight: 600; }
     footer a:hover { color: var(--copper); }
+
+    /* Contact Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(11, 21, 19, 0.55); backdrop-filter: blur(6px);
+      display: none; place-items: center; z-index: 200; padding: 18px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      max-width: 440px; width: 100%; padding: 24px; box-shadow: 0 28px 70px rgba(0,0,0,0.28);
+    }
   </style>
 </head>
 <body>
@@ -313,7 +324,7 @@
             <a class="btn-pill btn-ink" href="#sandbox">Open Live Sandbox ↓</a>
           </div>
           <div class="mono" style="margin-top:12px;">
-            Prefer email? <a href="mailto:ishrivastava271@gmail.com?subject=AegisTrace%20AI%20Security%20Audit" style="color:var(--copper);font-weight:600;">ishrivastava271@gmail.com</a> · Shared public sandbox — do not paste real sensitive data.
+            Prefer email? <a href="mailto:ishrivastava271@gmail.com?subject=AegisTrace%20AI%20Security%20Audit" onclick="openContactModal(event)" style="color:var(--copper);font-weight:600;">ishrivastava271@gmail.com</a> · Shared public sandbox — do not paste real sensitive data.
           </div>
         </div>
 
@@ -542,7 +553,7 @@
             <div class="price-num" style="margin:8px 0;">Custom</div>
             <p class="mono">Dedicated VPC proxy, KMS HMAC key rotation, WORM S3 audit export &amp; SSO.</p>
           </div>
-          <a class="btn-pill btn-ghost" href="mailto:ishrivastava271@gmail.com?subject=AegisTrace%20Enterprise%20Inquiry">Contact Founder ↗</a>
+          <a class="btn-pill btn-ghost" href="mailto:ishrivastava271@gmail.com?subject=AegisTrace%20Enterprise%20Inquiry" onclick="openContactModal(event)">Contact Founder ↗</a>
         </div>
       </div>
     </section>
@@ -575,10 +586,27 @@
     <div style="display:flex;gap:16px;flex-wrap:wrap;">
       <a href="https://github.com/isha271/aegistrace" target="_blank">GitHub</a>
       <a href="/docs" target="_blank">OpenAPI Docs</a>
-      <a href="mailto:ishrivastava271@gmail.com">ishrivastava271@gmail.com</a>
+      <a href="mailto:ishrivastava271@gmail.com" onclick="openContactModal(event)">ishrivastava271@gmail.com</a>
       <span style="color:var(--emerald);font-weight:600;">● Operational · SHA-256 Ledger Active</span>
     </div>
   </footer>
+
+  <!-- CONTACT MODAL -->
+  <div class="modal-backdrop" id="contact-modal" onclick="if(event.target===this) closeContactModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span class="mono" style="color:var(--copper);font-weight:600;">ENTERPRISE &amp; AUDIT INQUIRY</span>
+        <button class="btn-sm" onclick="closeContactModal()">✕</button>
+      </div>
+      <h3 style="margin:0 0 6px 0;font-family:'Instrument Serif',serif;font-size:1.75rem;font-weight:400;">Get in touch with Isha.</h3>
+      <p class="mono" style="margin:0 0 16px 0;">Choose how you'd like to reach out regarding Enterprise VPC, pilot audits, or custom deployments:</p>
+      <div style="display:grid;gap:10px;">
+        <a class="btn-pill btn-copper" style="justify-content:center;" href="https://mail.google.com/mail/?view=cm&to=ishrivastava271@gmail.com&su=AegisTrace%20Enterprise%20Inquiry" target="_blank" rel="noopener noreferrer">Open in Gmail Web ↗</a>
+        <button class="btn-pill btn-ink" style="justify-content:center;" id="copy-email-btn" onclick="copyFounderEmail()">Copy Email (ishrivastava271@gmail.com)</button>
+        <a class="btn-pill btn-ghost" style="justify-content:center;" href="https://cal.com/isha-shrivastava" target="_blank" rel="noopener noreferrer">Book 15-Min Call on Cal.com ↗</a>
+      </div>
+    </div>
+  </div>
 
   <script>
     /* Precision Cursor Follower */
@@ -812,6 +840,20 @@ const data = await res.json();`,
 
       if (data.metrics_snapshot) applyMetrics(data.metrics_snapshot);
       loadAuditEntries();
+    }
+
+    function openContactModal(e) {
+      if (e) e.preventDefault();
+      document.getElementById('contact-modal').classList.add('open');
+    }
+    function closeContactModal() {
+      document.getElementById('contact-modal').classList.remove('open');
+    }
+    function copyFounderEmail() {
+      navigator.clipboard.writeText('ishrivastava271@gmail.com');
+      const btn = document.getElementById('copy-email-btn');
+      btn.textContent = 'Copied: ishrivastava271@gmail.com ✓';
+      setTimeout(() => { btn.textContent = 'Copy Email (ishrivastava271@gmail.com)'; }, 2000);
     }
 
     selectStage(0, document.querySelector('.pipe-node'));
